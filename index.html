@@ -119,7 +119,7 @@ footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border);
 </div>
 <div id="quiz" class="page">
 <h2>Проверь себя: мини-квиз</h2>
-<p class="desc">Интерактивная проверка знаний для защиты проекта.</p>
+<p class="desc">Интерактивная проверка знаний.</p>
 <div class="quiz">
 <h3 id="q-text">Загрузка...</h3>
 <div id="q-opts"></div>
@@ -134,7 +134,7 @@ function openTab(id, btn) { document.querySelectorAll('.tab-content').forEach(e 
 const data = [ { q: "1. За сколько дней был эвакуирован завод № 217 (будущий УОМЗ) в Свердловск?", o: ["За 14 дней", "За 28 дней", "За 60 дней"], c: 1 }, { q: "2. Кто участвовал в открытии поверочной палатки в Екатеринбурге в 1902 году?", o: ["Д.И. Менделеев", "А.С. Попов", "К.Э. Циолковский"], c: 0 }, { q: "3. Какой прибор УОМЗ создал в 1985 году для кораблей «Союз-ТМ»?", o: ["Дальномер «Клен»", "Авиагоризонт", "Космический визир ВСК-4"], c: 2 }, { q: "4. Какую медтехнику начал выпускать УПЗ в 1990-е годы?", o: ["Инкубаторы для младенцев", "Аппараты ИВЛ («Фаза», «Авента»)", "Рентген-аппараты"], c: 1 } ];
 let cur = 0, score = 0;
 function loadQ() { const item = data[cur]; document.getElementById('q-text').innerText = item.q; document.getElementById('q-fb').innerText = ''; document.getElementById('next-btn').classList.add('hidden'); const box = document.getElementById('q-opts'); box.innerHTML = ''; item.o.forEach((txt, i) => { const b = document.createElement('div'); b.className = 'q-opt'; b.innerText = txt; b.onclick = () => { document.querySelectorAll('.q-opt').forEach(x => x.classList.add('locked')); if (i === item.c) { b.classList.add('ok'); document.getElementById('q-fb').innerText = 'Верно!'; document.getElementById('q-fb').style.color = '#22c55e'; score++; } else { b.classList.add('bad'); document.querySelectorAll('.q-opt')[item.c].classList.add('ok'); document.getElementById('q-fb').innerText = 'Неверно.'; document.getElementById('q-fb').style.color = '#ef4444'; } document.getElementById('next-btn').classList.remove('hidden'); }; box.appendChild(b); }); }
-function nextQ() { cur++; if (cur < data.length) loadQ(); else { document.getElementById('q-text').innerText = 'Результат: ' + score + ' из ' + data.length; document.getElementById('q-opts').innerHTML = ''; document.getElementById('q-fb').innerText = 'Отличный результат для защиты!'; document.getElementById('q-fb').style.color = '#38bdf8'; const btn = document.getElementById('next-btn'); btn.innerText = 'Пройти заново'; btn.onclick = () => { cur = 0; score = 0; btn.innerText = 'Следующий вопрос'; btn.onclick = nextQ; loadQ(); }; } }
+function nextQ() { cur++; if (cur < data.length) loadQ(); else { document.getElementById('q-text').innerText = 'Результат: ' + score + ' из ' + data.length; document.getElementById('q-opts').innerHTML = ''; document.getElementById('q-fb').innerText = 'Отличный результат!'; document.getElementById('q-fb').style.color = '#38bdf8'; const btn = document.getElementById('next-btn'); btn.innerText = 'Пройти заново'; btn.onclick = () => { cur = 0; score = 0; btn.innerText = 'Следующий вопрос'; btn.onclick = nextQ; loadQ(); }; } }
 loadQ();
 </script>
 </body>
