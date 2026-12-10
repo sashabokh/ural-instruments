@@ -7,18 +7,25 @@
 <style>
 :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --text: #f8fafc; --muted: #94a3b8; --border: #334155; }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-body { background: var(--bg); color: var(--text); line-height: 1.6; scroll-behavior: smooth; }
-header { min-height: 75vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem; background: radial-gradient(circle at top, #1e3a8a 0%, var(--bg) 70%); border-bottom: 1px solid var(--border); }
+body { background: var(--bg); color: var(--text); line-height: 1.6; }
+nav { position: sticky; top: 0; z-index: 100; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 0.9rem 1.5rem; display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+.nav-link { color: var(--muted); padding: 0.5rem 1.1rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: 0.2s; user-select: none; }
+.nav-link:hover { color: var(--text); background: rgba(56, 189, 248, 0.1); }
+.nav-link.active { background: var(--accent); color: #0f172a; }
+.page { display: none; max-width: 960px; margin: 0 auto; padding: 3rem 1.5rem; animation: fade 0.25s ease; }
+.page.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.hero { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .badge { background: rgba(56, 189, 248, 0.15); color: var(--accent); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.9rem; margin-bottom: 1.5rem; border: 1px solid rgba(56, 189, 248, 0.3); }
 h1 { font-size: clamp(2rem, 5vw, 3.2rem); max-width: 850px; margin-bottom: 1rem; line-height: 1.2; }
-header p { color: var(--muted); max-width: 650px; font-size: 1.1rem; margin-bottom: 2rem; }
-.btn { background: var(--accent); color: #0f172a; padding: 0.85rem 1.8rem; border-radius: 8px; text-decoration: none; font-weight: 700; border: none; cursor: pointer; font-size: 1rem; display: inline-block; }
+.hero p { color: var(--muted); max-width: 650px; font-size: 1.1rem; margin-bottom: 2rem; }
+.btn { background: var(--accent); color: #0f172a; padding: 0.85rem 1.8rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 1rem; display: inline-block; user-select: none; }
 .btn:hover { opacity: 0.9; }
-section { max-width: 960px; margin: 0 auto; padding: 3.5rem 1.5rem; }
+.hidden { display: none !important; }
 h2 { font-size: 1.9rem; margin-bottom: 0.5rem; color: var(--accent); }
 .desc { color: var(--muted); margin-bottom: 2rem; }
 .tabs { display: flex; gap: 0.8rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-.tab-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.8rem 1.4rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; }
+.tab-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.8rem 1.4rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; user-select: none; }
 .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
 .tab-content { display: none; background: var(--card); padding: 1.8rem; border-radius: 12px; border: 1px solid var(--border); }
 .tab-content.active { display: block; }
@@ -38,25 +45,36 @@ h2 { font-size: 1.9rem; margin-bottom: 0.5rem; color: var(--accent); }
 .tl-item::before { content: ''; position: absolute; left: -1.8rem; top: 0.4rem; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
 .tl-year { font-weight: 700; color: var(--accent); }
 .quiz { background: var(--card); padding: 1.8rem; border-radius: 12px; border: 1px solid var(--border); }
-.q-opt { display: block; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 0.85rem 1rem; border-radius: 8px; text-align: left; cursor: pointer; margin-top: 0.7rem; font-size: 0.95rem; }
+.q-opt { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 0.85rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 0.7rem; font-size: 0.95rem; user-select: none; }
+.q-opt:hover { border-color: var(--accent); }
 .q-opt.ok { background: rgba(34, 197, 94, 0.2); border-color: #22c55e; }
 .q-opt.bad { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; }
-footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+.q-opt.locked { pointer-events: none; }
+footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; margin-top: 2rem; }
 </style>
 </head>
 <body>
-<header>
+<nav>
+<div class="nav-link active" onclick="showPage('home', this)">Главная</div>
+<div class="nav-link" onclick="showPage('factories', this)">Заводы (УПЗ и УОМЗ)</div>
+<div class="nav-link" onclick="showPage('gallery', this)">Галерея приборов</div>
+<div class="nav-link" onclick="showPage('history', this)">Эвакуация и хронология</div>
+<div class="nav-link" onclick="showPage('quiz', this)">Мини-квиз</div>
+</nav>
+<div id="home" class="page active">
+<div class="hero">
 <div class="badge">УрФУ • ФТИ • Проект по истории (Команда №3)</div>
 <h1>От московских мастерских до космоса и медицины</h1>
 <p>История развития приборостроения на Урале: как дореволюционные фирмы и эвакуация 1941 года создали высокотехнологичный щит страны.</p>
-<a href="#factories" class="btn">Изучить историю</a>
-</header>
-<section id="factories">
+<div class="btn" onclick="showPage('factories', document.querySelectorAll('.nav-link')[1])">Перейти к заводам →</div>
+</div>
+</div>
+<div id="factories" class="page">
 <h2>Два гиганта уральского приборостроения</h2>
 <p class="desc">Нажмите на предприятие, чтобы проследить его путь от XIX века до наших дней.</p>
 <div class="tabs">
-<button class="tab-btn active" onclick="openTab('upz', this)">Уральский приборостроительный завод (УПЗ)</button>
-<button class="tab-btn" onclick="openTab('uomz', this)">Уральский оптико-механический завод (УОМЗ)</button>
+<div class="tab-btn active" onclick="openTab('upz', this)">Уральский приборостроительный завод (УПЗ)</div>
+<div class="tab-btn" onclick="openTab('uomz', this)">Уральский оптико-механический завод (УОМЗ)</div>
 </div>
 <div id="upz" class="tab-content active">
 <h3>От астролябий Трындиных до систем управления авиацией</h3>
@@ -72,8 +90,8 @@ footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border);
 <div class="step"><strong>1960–1980-е годы — Космос и лазеры</strong>Создание станции лазерного целеуказания «Клен» (1977) и космического визира ВСК-4 для кораблей «Союз-ТМ» (1985).</div>
 <div class="step"><strong>Наши дни — Оптика и спасение младенцев</strong>Входит в холдинг «Швабе» (Ростех). Первый российский производитель инкубаторов для новорожденных, оптико-электронных систем и тахеометров.</div>
 </div>
-</section>
-<section>
+</div>
+<div id="gallery" class="page">
 <h2>Эволюция приборов в кадрах</h2>
 <p class="desc">От дореволюционных барометров до космической оптики и аппаратов спасения жизни.</p>
 <div class="grid">
@@ -82,19 +100,15 @@ footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border);
 <div class="card"><div class="photo-box"><img src="soyuz.jpg" alt="Космос" onerror="this.parentElement.innerHTML='Загрузите фото <b>soyuz.jpg</b>'"></div><div class="card-body"><h4>1985: Космос</h4><p>Оптические визиры ВСК-4 УОМЗ для кораблей «Союз-ТМ».</p></div></div>
 <div class="card"><div class="photo-box"><img src="aventa.jpg" alt="Медицина" onerror="this.parentElement.innerHTML='Загрузите фото <b>aventa.jpg</b>'"></div><div class="card-body"><h4>XXI век: Медицина</h4><p>Аппараты ИВЛ «Авента-У» (УПЗ) и инкубаторы (УОМЗ).</p></div></div>
 </div>
-</section>
-<section>
-<h2>1941: Эвакуация в цифрах</h2>
+</div>
+<div id="history" class="page">
+<h2>1941: Эвакуация и ключевые вехи</h2>
 <p class="desc">Перебазирование заводов превратило Урал в главный центр приборостроения СССР.</p>
-<div class="grid">
+<div class="grid" style="margin-bottom: 2.5rem;">
 <div class="stat"><span class="stat-num">28 дней</span><p>Рекордный срок эвакуации завода № 217 в Свердловск в 1941 году</p></div>
 <div class="stat"><span class="stat-num">10 000+</span><p>Рабочих и инженеров переехали на Урал со станками и библиотекой Швабе</p></div>
 <div class="stat"><span class="stat-num">1902 год</span><p>Открытие Д.И. Менделеевым поверочной палатки в Екатеринбурге (УНИИМ)</p></div>
 </div>
-</section>
-<section>
-<h2>Ключевые вехи хронологии</h2>
-<p class="desc">Главные события, сформировавшие уральскую школу приборостроения.</p>
 <div class="tl">
 <div class="tl-item"><div class="tl-year">1785 и 1837</div><p>Основание мастерских Сергея Трындина и Федора Швабе в Москве.</p></div>
 <div class="tl-item"><div class="tl-year">1902</div><p>По инициативе Д.И. Менделеева в Екатеринбурге открыта поверочная палатка (ныне УНИИМ).</p></div>
@@ -102,8 +116,8 @@ footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border);
 <div class="tl-item"><div class="tl-year">1977 – 1985</div><p>Запуск серийного лазерного дальномера «Клен» и космического визира ВСК-4.</p></div>
 <div class="tl-item"><div class="tl-year">1990-е – 2020-е</div><p>Конверсия в медицину: запуск инкубаторов для новорожденных и аппаратов ИВЛ «Авента».</p></div>
 </div>
-</section>
-<section>
+</div>
+<div id="quiz" class="page">
 <h2>Проверь себя: мини-квиз</h2>
 <p class="desc">Интерактивная проверка знаний для защиты проекта.</p>
 <div class="quiz">
@@ -112,9 +126,10 @@ footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border);
 <p id="q-fb" style="margin-top: 1rem; font-weight: 600;"></p>
 <div id="next-btn" class="btn hidden" style="margin-top: 1rem;" onclick="nextQ()">Следующий вопрос</div>
 </div>
-</section>
+</div>
 <footer>Уральский федеральный университет им. первого Президента России Б.Н. Ельцина • Екатеринбург, 2026</footer>
 <script>
+function showPage(id, link) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active')); document.getElementById(id).classList.add('active'); link.classList.add('active'); window.scrollTo(0, 0); }
 function openTab(id, btn) { document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(e => e.classList.remove('active')); document.getElementById(id).classList.add('active'); btn.classList.add('active'); }
 const data = [ { q: "1. За сколько дней был эвакуирован завод № 217 (будущий УОМЗ) в Свердловск?", o: ["За 14 дней", "За 28 дней", "За 60 дней"], c: 1 }, { q: "2. Кто участвовал в открытии поверочной палатки в Екатеринбурге в 1902 году?", o: ["Д.И. Менделеев", "А.С. Попов", "К.Э. Циолковский"], c: 0 }, { q: "3. Какой прибор УОМЗ создал в 1985 году для кораблей «Союз-ТМ»?", o: ["Дальномер «Клен»", "Авиагоризонт", "Космический визир ВСК-4"], c: 2 }, { q: "4. Какую медтехнику начал выпускать УПЗ в 1990-е годы?", o: ["Инкубаторы для младенцев", "Аппараты ИВЛ («Фаза», «Авента»)", "Рентген-аппараты"], c: 1 } ];
 let cur = 0, score = 0;
